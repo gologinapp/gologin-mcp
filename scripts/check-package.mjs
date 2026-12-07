@@ -11,7 +11,7 @@ const output = execFileSync(process.execPath, [
   npmCli, 'pack', '--dry-run', '--ignore-scripts', '--json',
 ], { cwd: root, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
 const [packed] = JSON.parse(output);
-const expected = new Set(['LICENSE', 'README.md', 'dist/index.js', 'package.json']);
+const expected = new Set(['LICENSE', 'README.md', 'dist/android.js', 'dist/index.js', 'package.json']);
 const actual = new Set(packed.files.map(file => file.path));
 const unexpected = [...actual].filter(path => !expected.has(path));
 const missing = [...expected].filter(path => !actual.has(path));

@@ -114,6 +114,23 @@ class MCPTestClient {
 
       const tools = await this.testListTools();
 
+      const androidTools = [
+        'android_create_profile', 'android_list_profiles', 'android_start_profile',
+        'android_get_session', 'android_keep_alive', 'android_stop_profile', 'android_get_launch_limit',
+      ];
+      const missingAndroid = androidTools.filter(name => !tools.some(tool => tool.name === name));
+      if (missingAndroid.length) {
+        console.error(`❌ Missing Android tools: ${missingAndroid.join(', ')}`);
+        process.exitCode = 1;
+      } else {
+        console.log(`✅ All ${androidTools.length} Android tools are listed`);
+      }
+
+      if (process.env.API_TOKEN) {
+        const session = await this.testCallTool('android_get_session', {});
+        console.log(session?.content?.[0]?.text);
+      }
+
       if (tools.length > 0) {
         console.log('\n📋 Available tools:');
         tools.slice(0, 5).forEach((tool, index) => {
@@ -177,7 +194,7 @@ process.on('SIGINT', () => {
 
 client.runTests().then(() => {
   console.log('\n✨ Tests completed');
-  process.exit(0);
+  process.exit(process.exitCode ?? 0);
 }).catch((error) => {
   console.error('❌ Test suite failed:', error);
   process.exit(1);
