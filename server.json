@@ -7,14 +7,14 @@
     "url": "https://github.com/gologinapp/gologin-mcp",
     "source": "github"
   },
-  "version": "0.0.13",
+  "version": "0.0.14",
   "websiteUrl": "https://github.com/gologinapp/gologin-mcp#readme",
   "packages": [
     {
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "gologin-mcp",
-      "version": "0.0.13",
+      "version": "0.0.14",
       "runtimeHint": "npx",
       "runtimeArguments": [
         {

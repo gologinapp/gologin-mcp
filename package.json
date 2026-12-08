@@ -1,11 +1,12 @@
 {
   "name": "gologin-mcp",
-  "version": "0.0.13",
+  "version": "0.0.14",
   "mcpName": "io.github.gologinapp/gologin-mcp",
   "description": "MCP server for managing GoLogin browser profiles, proxies, fingerprints and cloud browser sessions through AI conversations",
   "main": "dist/index.js",
   "files": [
-    "dist/index.js"
+    "dist/index.js",
+    "dist/android.js"
   ],
   "bin": {
     "gologin-mcp": "dist/index.js"

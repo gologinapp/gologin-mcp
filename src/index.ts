@@ -9,6 +9,7 @@ import {
 } from '@modelcontextprotocol/sdk/types.js';
 import yaml from 'js-yaml';
 import { OpenAPIV3 } from 'openapi-types';
+import { AndroidTools } from './android.js';
 
 type OpenAPISpec = OpenAPIV3.Document;
 
@@ -23,12 +24,13 @@ class GologinMcpServer {
   private apiSpec: OpenAPISpec | null = null;
   private baseUrl: string = '';
   private token?: string | undefined;
+  private android: AndroidTools;
 
   constructor(token?: string) {
     this.server = new Server(
       {
         name: 'gologin-mcp',
-        version: '0.0.1',
+        version: '0.0.14',
       },
       {
         capabilities: {
@@ -38,6 +40,7 @@ class GologinMcpServer {
     );
 
     this.token = token;
+    this.android = new AndroidTools(() => this.baseUrl || 'https://api.gologin.com', token);
     // this.setupHandlers();
   }
 
@@ -49,7 +52,7 @@ class GologinMcpServer {
     await this.loadApiSpec();
 
     this.server.setRequestHandler(ListToolsRequestSchema, async () => {
-      const tools: Tool[] = [];
+      const tools: Tool[] = [...this.android.listTools()];
       if (this.apiSpec && this.apiSpec.paths) {
         for (const [path, pathItem] of Object.entries(this.apiSpec.paths)) {
           if (!pathItem) continue;
@@ -73,8 +76,16 @@ class GologinMcpServer {
       return { tools };
     });
 
-    this.server.setRequestHandler(CallToolRequestSchema, async (request: any): Promise<CallToolResult> => {
+    this.server.setRequestHandler(CallToolRequestSchema, async (request: any, extra: any): Promise<CallToolResult> => {
       const { name, arguments: args } = request.params;
+
+      if (this.android.has(name)) {
+        return this.android.call(name, args ?? {}, {
+          signal: extra?.signal,
+          progressToken: request.params?._meta?.progressToken,
+          sendNotification: extra?.sendNotification,
+        });
+      }
 
       if (!args) {
         throw new Error('No arguments provided');

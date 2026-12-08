@@ -45,6 +45,7 @@ The server communicates over standard input/output (stdio) and waits for an MCP 
 - Manage folders and their profile membership.
 - Read account information.
 - Start and stop browser profiles in the GoLogin cloud.
+- Create, start, keep alive, and stop Cloud Android phones.
 
 Cloud startup returns a connection URL. This server does not expose page navigation, click, form-filling, or local Orbita launch tools. For page automation, use a separate browser automation client or the [GoLogin Agent Browser CLI](https://github.com/GologinLabs/agent-browser).
 
@@ -85,6 +86,28 @@ For example, an MCP client can send this `tools/call` request to read a profile:
 
 Arguments follow each tool's input schema. Path and query parameters, and request body fields, are passed as top-level arguments.
 
+## Cloud Android
+
+Cloud Android profiles are phones that run in the GoLogin cloud. The server adds a fixed set of `android_*` tools for them, alongside the generated tools above:
+
+| Tool | Description |
+| --- | --- |
+| `android_create_profile` | Create a Cloud Android profile (`name`, optional `folderName`, `workspaceId`) |
+| `android_list_profiles` | List the Android profiles of a workspace (`workspaceId` is required; get it with `get_workspaces`) |
+| `android_start_profile` | Start a phone and wait up to `waitSeconds` (default and maximum 300) for its connection URL |
+| `android_get_session` | Get a phone's session: `running` with a URL, `pending` while it boots, or `not_running`. Without `profileId`, lists all running cloud profiles |
+| `android_keep_alive` | Extend running paid sessions |
+| `android_stop_profile` | Stop a running phone |
+| `android_get_launch_limit` | Get how many Android profiles can run at the same time |
+
+Read a profile with `get_profile_id` and delete it with `delete_profile`; a running phone is stopped before deletion.
+
+A typical session: `get_workspaces` → `android_create_profile` → `android_start_profile` → open the returned URL → `android_keep_alive` while the phone is in use → `android_stop_profile`.
+
+A phone can take up to about 200 seconds to boot. While `android_start_profile` waits, the server sends MCP progress notifications. If your client's request timeout is shorter, pass a smaller `waitSeconds` and call `android_get_session` until the URL is ready.
+
+Free and trial plans get a fixed 5-minute session that cannot be extended. Paid sessions stop after 15 minutes without a keep-alive and last at most 60 minutes. The server never extends sessions on its own.
+
 ## Example Prompts
 
 - "Show me my GoLogin profiles."
@@ -95,6 +118,7 @@ Arguments follow each tool's input schema. Path and query parameters, and reques
 - "Create a folder named 'Research' and add profile PROFILE_ID to it."
 - "Start profile PROFILE_ID in the cloud and give me the connection URL."
 - "Stop the cloud session for profile PROFILE_ID."
+- "Create a Cloud Android phone named 'Test' and start it."
 - "Show my GoLogin account information."
 
 ## Setup for MCP Clients
